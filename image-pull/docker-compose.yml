@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  nginx:
+    image: sheikhsohag/custom-nginx
+    container_name: app-nginx
+    ports:
+      - "8080:80"
+    depends_on:
+      - frontend
+      - backend
+
+  frontend:
+    image: sheikhsohag/nextjs-book-shop
+    container_name: app-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8000
+
+  backend:
+    image: sheikhsohag/sohag-laravel-app
+    container_name: app-backend
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: true
+      DB_HOST: mysql
+      DB_DATABASE: bookshop
+      DB_USERNAME: root
+      DB_PASSWORD: root
+
+  mysql:
+    image: mysql:8.0
+    container_name: app-mysql
+    restart: always
+    # ports:
+    #   - "3306:3306"
+    environment:
+      MYSQL_DATABASE: bookshop
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
